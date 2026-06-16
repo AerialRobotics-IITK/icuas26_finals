@@ -197,6 +197,10 @@ RUN mkdir -p $HOME/ros2_ws/src \
     && git checkout 73da55a005c3c8ccd26e108ba627dbcd438f30f9 \
     && git submodule sync --recursive && git submodule update --init --recursive
 
+RUN . /opt/ros/${ROS2_DISTRO}/setup.sh && cd $HOME/ros2_ws && colcon build --symlink-install
+
+
+
 
 # Bash environment & aliases
 RUN echo "alias ros2_ws='source $HOME/ros2_ws/install/setup.bash'" >> $HOME/.bashrc && \
@@ -214,6 +218,7 @@ COPY to_copy/nanorc $HOME/.nanorc
 COPY to_copy/tmux $HOME/.tmux.conf
 COPY to_copy/ranger $HOME/.config/ranger/rc.conf
 
+
 # setting up Crazyflies environment
 
 RUN  apt-get update && apt-get install -y\
@@ -225,6 +230,9 @@ RUN  apt-get update && apt-get install -y\
     && ln -s /usr/bin/swig3.0 /usr/bin/swig
 
 RUN pip install --upgrade pip
+
+# Pre-install PyQt6 stack to avoid pip resolver backtracking issues with cfclient
+RUN pip install PyQt6-sip==13.8.0 PyQt6==6.7.1
 
 RUN cd $HOME && git clone https://github.com/bitcraze/crazyflie-clients-python \
     && cd crazyflie-clients-python \
@@ -261,6 +269,10 @@ RUN apt-get update &&  apt-get upgrade -y && apt-get install -y \
   ros-${ROS2_DISTRO}-octomap-msgs
 RUN apt-get update && apt-get install -y libomp-dev
 
+WORKDIR /WORKSPACE
+COPY ./workspace/ .
+RUN . /opt/ros/${ROS2_DISTRO}/setup.sh && . $HOME/ros2_ws/install/setup.sh && colcon build
+RUN echo "source /WOKRSPACE/install/setup.bash'" >> $HOME/.bashrc
 
 # Final setup
 ENV USERNAME=root

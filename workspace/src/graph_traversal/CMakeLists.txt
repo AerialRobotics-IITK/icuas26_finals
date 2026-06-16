@@ -1,0 +1,88 @@
+cmake_minimum_required(VERSION 3.8)
+project(graph_traversal)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+add_compile_options(-fdiagnostics-color=always)
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# find dependencies
+find_package(ament_cmake REQUIRED)
+# uncomment the following section in order to fill in
+# further dependencies manually.
+find_package(rclcpp REQUIRED)
+find_package(octomap REQUIRED)
+find_package(OpenCV REQUIRED)
+find_package(octomap_msgs REQUIRED)
+find_package(nav2_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+find_package(crazyflie_interfaces REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
+
+add_executable(bfs src/bfs.cpp src/utils.cpp)
+add_executable(occupancy src/occupancy_grid.cpp)
+add_executable(move
+  src/move.cpp
+  src/utils.cpp
+  src/search_manager.cpp
+  src/swarm_planner_init.cpp
+  src/swarm_planner_grid.cpp
+  src/swarm_planner_mission.cpp
+  src/swarm_planner_bms.cpp
+  src/swarm_planner_rth.cpp
+  src/swarm_planner_control.cpp
+)
+add_executable(prediction src/prediction.cpp)
+
+ament_target_dependencies(bfs  rclcpp octomap octomap_msgs nav2_msgs std_msgs)
+ament_target_dependencies(occupancy  rclcpp octomap octomap_msgs nav2_msgs)
+ament_target_dependencies(move  rclcpp octomap octomap_msgs nav2_msgs std_msgs std_srvs crazyflie_interfaces sensor_msgs)
+ament_target_dependencies(prediction  rclcpp octomap octomap_msgs nav2_msgs std_srvs crazyflie_interfaces)
+
+target_link_libraries(bfs
+  ${OpenCV_LIBRARIES}
+  yaml-cpp
+  octomap
+)
+
+target_link_libraries(occupancy
+  ${OpenCV_LIBRARIES}
+  octomap
+)
+
+find_package(OpenMP REQUIRED)
+
+target_link_libraries(move
+  ${OpenCV_LIBRARIES}
+  octomap
+  yaml-cpp
+  OpenMP::OpenMP_CXX
+)
+
+target_link_libraries(prediction
+  ${OpenCV_LIBRARIES}
+  octomap
+)
+
+install(TARGETS
+  bfs
+  occupancy
+  move
+  prediction
+  DESTINATION lib/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  # the following line skips the linter which checks for copyrights
+  # comment the line when a copyright and license is added to all source files
+  set(ament_cmake_copyright_FOUND TRUE)
+  # the following line skips cpplint (only works in a git repo)
+  # comment the line when this package is in a git repo and when
+  # a copyright and license is added to all source files
+  set(ament_cmake_cpplint_FOUND TRUE)
+  ament_lint_auto_find_test_dependencies()
+endif()
+
+ament_package()
