@@ -320,6 +320,7 @@ void SwarmPlanner::handleMission() {
         double target_z;
         bool has_search_yaw = false;  // override yaw at final waypoint (face pole)
         double search_yaw = 0.0;
+        bool is_landing_yaw = false;  // override yaw to 0 at final waypoint (landing)
     };
 
     std::vector<DroneJob> jobs(num_drones); // We still need entries for ALL drones to process them
@@ -501,6 +502,7 @@ void SwarmPlanner::handleMission() {
              // Safe but distinct from ground
              jobs[global_idx].target_z = 0.5;
         }
+        jobs[global_idx].is_landing_yaw = true;
     }
 
     // C. Process WAITING DRONES - REMOVED PER FEEDBACK
@@ -552,6 +554,8 @@ void SwarmPlanner::handleMission() {
                 // viewing zone. Override yaw on the final waypoint.
                 if (job.has_search_yaw && !drone_path_cmds.empty()) {
                     drone_path_cmds.back().yaw = job.search_yaw;
+                } else if (job.is_landing_yaw && !drone_path_cmds.empty()) {
+                    drone_path_cmds.back().yaw = 0.0;
                 }
              } else {
                 crazyflie_interfaces::msg::Position cmd;

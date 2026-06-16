@@ -115,6 +115,7 @@ void SwarmPlanner::handleReturnToHome() {
 
                         cmd_list.push_back(cmd);
                     }
+                    cmd_list.back().yaw = 0.0;
                 } else {
                     // Fallback: Hold current position
                     crazyflie_interfaces::msg::Position cmd;
