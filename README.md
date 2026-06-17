@@ -2,6 +2,12 @@
 This is the repo for the final stage of the ICUAS competition 2026. that will be held on Corfu in Greece.
 It is based  on the one for the [simulation stage](https://github.com/larics/icuas26_competition), so for the basic instructions on Docker installation please check that repo. This one is adapted for flying with real UAVs, therefore, before starting it, please follow the prerequisites instructions:
 
+### Notes for running the package
+Running this command after everything is launched through start.sh will run our code
+```bash
+ros2 launch icuas26_finals mission.launch.py
+```
+
 ### Motion Capture tracking - prerequisites: 
 To obtain data from motion capture system, please install locally [NatNetSDK](https://github.com/whoenig/NatNetSDKCrossplatform) as given in README instructions.
 
