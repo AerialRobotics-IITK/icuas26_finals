@@ -29,7 +29,7 @@ double get_comm_range(){
     }
 }
 
-std::string config_path = "/root/ros2_ws/src/icuas26_competition/config/";
+std::string config_path = "/root/ros2_ws/src/icuas26_finals/config/";
 YAML::Node config = YAML::LoadFile(config_path+get_charging_file());
 
 std::vector<double> charging_area_upper_left(){

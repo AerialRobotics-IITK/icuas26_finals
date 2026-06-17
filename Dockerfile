@@ -269,9 +269,10 @@ RUN apt-get update &&  apt-get upgrade -y && apt-get install -y \
   ros-${ROS2_DISTRO}-octomap-msgs
 RUN apt-get update && apt-get install -y libomp-dev
 
-WORKDIR /WORKSPACE
-COPY ./workspace/ .
-RUN . /opt/ros/${ROS2_DISTRO}/setup.sh && . $HOME/ros2_ws/install/setup.sh && colcon build
+WORKDIR /root/ros2_ws
+COPY ./workspace/src/ /root/ros2_ws/src/
+COPY . /root/ros2_ws/src/icuas26_finals
+RUN . /opt/ros/${ROS2_DISTRO}/setup.sh &&  colcon build
 RUN echo "source /WOKRSPACE/install/setup.bash'" >> $HOME/.bashrc
 
 # Final setup
